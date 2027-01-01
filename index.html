@@ -1,1211 +1,421 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Cap Juillet 2027</title>
 
-  <!-- Configuration PWA & iOS Native Experience -->
+  <!-- Plein écran & icône iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Cap 2027" />
-  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
 
-  <!-- Icône SVG intégrée pour l'écran d'accueil iOS -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230A0A0C'/%3E%3Ccircle cx='90' cy='90' r='62' fill='none' stroke='%2327272E' stroke-width='14'/%3E%3Cpath d='M90 28 A62 62 0 1 1 32 112' fill='none' stroke='%2310B981' stroke-width='14' stroke-linecap='round'/%3E%3Ctext x='90' y='98' font-family='-apple-system, sans-serif' font-size='32' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3E95kg%3C/text%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            iosBg: '#0A0A0C',
-            iosCard: '#16161A',
-            iosCardHover: '#1E1E24',
-            iosBorder: '#27272E',
-            iosEmerald: '#10B981',
-            iosAmber: '#F59E0B',
-            iosBlue: '#3B82F6',
-            iosMuted: '#8E8E93'
-          },
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Couleur de la barre d'état selon le thème de l'iPhone -->
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
 
   <style>
-    /* Gestion des encoches iPhone (Safe Areas) & comportements tactiles iOS */
     :root {
-      --sat: env(safe-area-inset-top, 20px);
-      --sab: env(safe-area-inset-bottom, 20px);
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #E5E5EA;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: rgba(0, 0, 0, 0.08);
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --green: #16A34A;
+      --green-soft: rgba(22, 163, 74, 0.14);
+      --orange: #EA580C;
+      --red: #DC2626;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B0D12;
+        --surface: #151922;
+        --surface-2: #1E2430;
+        --text: #F9FAFB;
+        --muted: #9CA3AF;
+        --border: rgba(255, 255, 255, 0.08);
+        --accent: #3B82F6;
+        --accent-soft: rgba(59, 130, 246, 0.18);
+        --green: #22C55E;
+        --green-soft: rgba(34, 197, 94, 0.18);
+        --orange: #F97316;
+        --red: #EF4444;
+        --nav-bg: rgba(15, 18, 25, 0.88);
+        --shadow: none;
+      }
     }
 
     * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
-    input, textarea {
-      user-select: text;
-    }
-
-    body {
-      background-color: #0A0A0C;
-      color: #F5F5F7;
-      padding-top: var(--sat);
-      padding-bottom: calc(84px + var(--sab));
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       overscroll-behavior-y: none;
     }
 
-    .tab-bar {
-      padding-bottom: var(--sab);
-      background: rgba(22, 22, 26, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+    body {
+      padding-top: calc(env(safe-area-inset-top) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 92px);
+      padding-left: 16px;
+      padding-right: 16px;
     }
 
-    /* Transitions fluides */
-    .progress-ring-circle {
-      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
     }
 
-    .card-press:active {
-      transform: scale(0.98);
-      transition: transform 0.1s ease;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    /* Masquer la scrollbar tout en gardant le défilement */
-    ::-webkit-scrollbar {
-      display: none;
-    }
-  </style>
-</head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
-
-  <!-- Toast de notification interne (remplace alert()) -->
-  <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
-    <div class="bg-[#24242A] border border-iosBorder text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm font-medium">
-      <span id="toast-icon" class="text-iosEmerald">✓</span>
-      <span id="toast-msg">Action enregistrée</span>
-    </div>
-  </div>
-
-  <!-- EN-TÊTE FIXE / DYNAMIQUE -->
-  <header class="px-5 pt-4 pb-3">
-    <div class="flex items-center justify-between mb-1">
-      <div>
-        <p id="current-date-label" class="text-xs font-semibold uppercase tracking-wider text-iosMuted">Mardi 8 Décembre</p>
-        <h1 class="text-2xl font-bold tracking-tight text-white">Cap Juillet 2027</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <!-- Badge Jours Restants -->
-        <div class="bg-iosCard border border-iosBorder px-3 py-1.5 rounded-2xl text-right">
-          <span id="days-left-badge" class="text-sm font-bold text-iosBlue block leading-none">213j</span>
-          <span class="text-[10px] text-iosMuted uppercase tracking-wide">Restants</span>
-        </div>
-        <!-- Badge Streak -->
-        <div class="bg-iosCard border border-iosBorder px-3 py-1.5 rounded-2xl text-right">
-          <span id="streak-badge" class="text-sm font-bold text-iosAmber block leading-none">🔥 0j</span>
-          <span class="text-[10px] text-iosMuted uppercase tracking-wide">Série</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- SÉLECTEUR SEGMENTÉ iOS (3 BLOCS : VENDREDI À VENDREDI) -->
-    <div class="mt-4 bg-[#1C1C21] p-1 rounded-2xl border border-iosBorder grid grid-cols-3 gap-1 relative">
-      <button onclick="setBlock('A')" id="btn-block-A" class="py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 flex flex-col items-center justify-center">
-        <span>Bloc A</span>
-        <span class="text-[10px] opacity-80 font-normal">Enfants</span>
-      </button>
-      <button onclick="setBlock('B')" id="btn-block-B" class="py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 flex flex-col items-center justify-center">
-        <span>Bloc B</span>
-        <span class="text-[10px] opacity-80 font-normal">Solo</span>
-      </button>
-      <button onclick="setBlock('C')" id="btn-block-C" class="py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 flex flex-col items-center justify-center">
-        <span>Bloc C</span>
-        <span class="text-[10px] opacity-80 font-normal">Espagne</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- CONTENU PRINCIPAL (VUES PAR ONGLET) -->
-  <main class="flex-1 px-5 space-y-5 overflow-y-auto">
-
-    <!-- ==================== ONGLET 1 : AUJOURD'HUI ==================== -->
-    <section id="view-today" class="space-y-5">
-
-      <!-- Carte Focus du Bloc Actif + Anneau de Progression -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-5 flex items-center justify-between gap-4 shadow-lg">
-        <div class="flex-1 space-y-1.5">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" id="block-pill">
-            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-            <span id="block-title">Bloc A · Semaine Enfants</span>
-          </div>
-          <p id="block-focus-text" class="text-sm text-gray-200 font-medium leading-snug">
-            Logistique Cookidoo + Picnic. Pas de pression salle : verrouille ton socle mobilité & pas.
-          </p>
-          <p id="block-cycle-hint" class="text-[11px] text-iosMuted">
-            Cycle Ven. soir → Ven. matin · Objectif : 1 à 2 séances
-          </p>
-        </div>
-
-        <!-- Anneau SVG Progression du jour -->
-        <div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
-          <svg class="w-20 h-20" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="32" stroke="#27272E" stroke-width="7" fill="none" />
-            <circle id="today-ring" class="progress-ring-circle" cx="40" cy="40" r="32" stroke="#10B981" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="today-percent" class="text-base font-bold text-white">0%</span>
-            <span class="text-[9px] text-iosMuted uppercase">Socle</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Les 3 Ancres Quotidiennes (Minimum Syndical) -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wider">Minimum Syndical du Jour</h2>
-          <span id="anchors-count" class="text-xs font-semibold text-iosEmerald">0 / 3</span>
-        </div>
-
-        <!-- Ancre 1 : Mobilité -->
-        <div onclick="toggleAnchor('mobility')" id="card-anchor-mobility" class="card-press cursor-pointer bg-iosCard border border-iosBorder rounded-2xl p-4 flex items-center gap-3.5 transition-all">
-          <div id="check-mobility" class="w-7 h-7 rounded-full border-2 border-iosBorder flex items-center justify-center flex-shrink-0 transition-colors">
-            <svg class="w-4 h-4 text-black hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-white truncate">10 min Mobilité Hanches & Ischios</p>
-            <p class="text-xs text-iosMuted truncate">Au réveil avant le café (+30s côté droit)</p>
-          </div>
-          <button onclick="event.stopPropagation(); switchTab('mobility')" class="px-2.5 py-1.5 rounded-xl bg-[#24242B] text-iosBlue text-xs font-semibold flex-shrink-0">
-            Lancer ▶
-          </button>
-        </div>
-
-        <!-- Ancre 2 : Plancher de Pas -->
-        <div onclick="toggleAnchor('steps')" id="card-anchor-steps" class="card-press cursor-pointer bg-iosCard border border-iosBorder rounded-2xl p-4 flex items-center gap-3.5 transition-all">
-          <div id="check-steps" class="w-7 h-7 rounded-full border-2 border-iosBorder flex items-center justify-center flex-shrink-0 transition-colors">
-            <svg class="w-4 h-4 text-black hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-white truncate">Plancher de Pas atteint</p>
-            <p id="steps-target-desc" class="text-xs text-iosMuted truncate">7 500 pas (Télétravail) / 10 000 pas (Bureau)</p>
-          </div>
-          <span class="text-lg">👟</span>
-        </div>
-
-        <!-- Ancre 3 : Assiette Volume -->
-        <div onclick="toggleAnchor('nutrition')" id="card-anchor-nutrition" class="card-press cursor-pointer bg-iosCard border border-iosBorder rounded-2xl p-4 flex items-center gap-3.5 transition-all">
-          <div id="check-nutrition" class="w-7 h-7 rounded-full border-2 border-iosBorder flex items-center justify-center flex-shrink-0 transition-colors">
-            <svg class="w-4 h-4 text-black hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p id="nutrition-title" class="text-sm font-semibold text-white truncate">Assiette Volume (50% Légumes)</p>
-            <p id="nutrition-desc" class="text-xs text-iosMuted truncate">Satiété mécanique + Skyr/fruits rouges si envie sucrée</p>
-          </div>
-          <span class="text-lg">🥗</span>
-        </div>
-      </div>
-
-      <!-- Compteur Séances de la Semaine (Cycle Ven -> Ven) -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-4 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-iosMuted">Séances du Bloc (Ven → Ven)</p>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="weekly-workouts-count" class="text-2xl font-bold text-white">0</span>
-            <span id="weekly-workouts-target" class="text-xs text-iosMuted">/ 1 à 2 séances cibles</span>
-          </div>
-          <p class="text-[11px] text-iosMuted mt-0.5">Freeletics, salle ou renforcement 30 min</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeWorkouts(-1)" class="w-10 h-10 rounded-2xl bg-[#222228] border border-iosBorder text-gray-300 font-bold text-lg flex items-center justify-center card-press">−</button>
-          <button onclick="changeWorkouts(1)" class="px-4 h-10 rounded-2xl bg-iosBlue text-white font-semibold text-sm flex items-center gap-1.5 shadow-lg shadow-blue-500/20 card-press">
-            <span>+1 Séance</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Historique Visuel des 7 Derniers Jours -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider text-iosMuted">Régularité · 7 derniers jours</span>
-          <span class="text-[11px] text-iosMuted">3/3 = Journée parfaite</span>
-        </div>
-        <div id="week-dots-container" class="grid grid-cols-7 gap-2 text-center">
-          <!-- Généré dynamiquement par JS -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ==================== ONGLET 2 : MOBILITÉ (MINUTEUR 10 MIN) ==================== -->
-    <section id="view-mobility" class="hidden space-y-5">
-
-      <!-- Carte Chronomètre Principal -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-6 text-center space-y-5 relative overflow-hidden">
-        <div class="flex items-center justify-between text-xs text-iosMuted">
-          <span id="mob-step-badge" class="px-2.5 py-1 rounded-full bg-[#222228] font-semibold text-iosEmerald">Étape 1 / 5</span>
-          <span>Total : 10 min 00</span>
-        </div>
-
-        <!-- Cercle Minuteur -->
-        <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
-          <svg class="w-52 h-52" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="88" stroke="#27272E" stroke-width="10" fill="none" />
-            <circle id="timer-ring" class="progress-ring-circle" cx="100" cy="100" r="88" stroke="#10B981" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="552.92" stroke-dashoffset="0" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
-            <span id="timer-display" class="text-5xl font-bold tracking-tight text-white tabular-nums">02:00</span>
-            <span id="timer-exercise-name" class="text-sm font-semibold text-iosEmerald mt-1 line-clamp-1">90/90 Hip Switch</span>
-          </div>
-        </div>
-
-        <!-- Consigne biomécanique -->
-        <div class="bg-[#111114] border border-iosBorder rounded-2xl p-3.5 text-left">
-          <p id="timer-exercise-tip" class="text-xs text-gray-300 leading-relaxed">
-            Assis au sol, genoux fléchis à 90°. Bascule lentement les deux genoux d'un côté à l'autre en gardant le buste droit pour déverrouiller la rotation des hanches.
-          </p>
-        </div>
-
-        <!-- Contrôles du Minuteur -->
-        <div class="grid grid-cols-3 gap-2.5 pt-1">
-          <button onclick="resetTimer()" class="py-3.5 rounded-2xl bg-[#222228] border border-iosBorder text-gray-300 font-semibold text-sm card-press">
-            Reset
-          </button>
-          <button onclick="toggleTimer()" id="btn-timer-toggle" class="py-3.5 rounded-2xl bg-iosEmerald text-black font-bold text-sm shadow-lg shadow-emerald-500/20 card-press">
-            Démarrer
-          </button>
-          <button onclick="nextExercise()" class="py-3.5 rounded-2xl bg-[#222228] border border-iosBorder text-gray-300 font-semibold text-sm card-press">
-            Suivant ⏭
-          </button>
-        </div>
-      </div>
-
-      <!-- Liste complète de la séquence -->
-      <div class="space-y-2">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-iosMuted px-1">Séquence Déverrouillage Bas du Corps</h3>
-        <div id="mobility-list" class="space-y-2">
-          <!-- Généré par JS -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ==================== ONGLET 3 : TRAJECTOIRE POIDS & JALONS ==================== -->
-    <section id="view-weight" class="hidden space-y-5">
-
-      <!-- Résumé Chiffré & Saisie Rapide -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-5 space-y-4">
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-[#111114] rounded-2xl p-3 border border-iosBorder">
-            <span class="text-[10px] text-iosMuted uppercase block">Actuel</span>
-            <span id="stat-current-weight" class="text-lg font-bold text-white">109.5 kg</span>
-          </div>
-          <div class="bg-[#111114] rounded-2xl p-3 border border-iosBorder">
-            <span class="text-[10px] text-iosMuted uppercase block">Évolution</span>
-            <span id="stat-lost-weight" class="text-lg font-bold text-iosEmerald">0.0 kg</span>
-          </div>
-          <div class="bg-[#111114] rounded-2xl p-3 border border-iosBorder">
-            <span class="text-[10px] text-iosMuted uppercase block">Cible 09/07</span>
-            <span id="stat-remaining-weight" class="text-lg font-bold text-iosBlue">-14.5 kg</span>
-          </div>
-        </div>
-
-        <!-- Barre d'avancement globale (-14.5 kg) -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-iosMuted font-medium">Progression vers 95.0 kg (-14.5 kg)</span>
-            <span id="stat-progress-pct" class="font-bold text-iosEmerald">0%</span>
-          </div>
-          <div class="w-full h-2 bg-[#111114] border border-iosBorder rounded-full overflow-hidden">
-            <div id="stat-progress-bar" class="h-full bg-iosEmerald rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Formulaire ajout pesée -->
-        <div class="flex gap-2">
-          <div class="relative flex-1">
-            <input type="number" id="weight-input" step="0.1" min="60" max="180" placeholder="Ex: 108.9" class="w-full bg-[#111114] border border-iosBorder rounded-2xl px-4 py-3 text-white font-semibold text-base focus:outline-none focus:border-iosBlue" />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-iosMuted font-medium">kg</span>
-          </div>
-          <button onclick="addWeightEntry()" class="px-5 py-3 rounded-2xl bg-iosEmerald text-black font-bold text-sm shadow-lg shadow-emerald-500/20 card-press">
-            Enregistrer
-          </button>
-        </div>
-      </div>
-
-      <!-- Graphique SVG : Courbe Réelle vs Trajectoire Cible Juillet 2027 -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-iosMuted">Trajectoire vers 95.0 kg</h3>
-          <div class="flex items-center gap-3 text-[11px]">
-            <span class="flex items-center gap-1 text-iosEmerald"><span class="w-2 h-2 rounded-full bg-iosEmerald"></span> Réel</span>
-            <span class="flex items-center gap-1 text-iosBlue"><span class="w-2 h-0.5 bg-iosBlue"></span> Cible</span>
-          </div>
-        </div>
-        <div class="w-full overflow-hidden">
-          <svg id="weight-chart" viewBox="0 0 340 170" class="w-full h-44 overflow-visible"></svg>
-        </div>
-      </div>
-
-      <!-- Les 5 Jalons Intermédiaires -->
-      <div class="space-y-2.5">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-iosMuted px-1">Jalons Intermédiaires (Cap 41 ans & Été)</h3>
-        <div id="milestones-list" class="space-y-2.5">
-          <!-- Généré par JS -->
-        </div>
-      </div>
-
-      <!-- Historique récent des pesées -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-4 space-y-2">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-iosMuted">Dernières Pesées</h3>
-        <div id="weight-history-list" class="divide-y divide-iosBorder text-sm">
-          <!-- Généré par JS -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ==================== ONGLET 4 : DONNÉES & INSTALLATION iPHONE ==================== -->
-    <section id="view-settings" class="hidden space-y-5">
-
-      <!-- Guide Installation Écran d'Accueil iPhone -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-5 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">📱</span>
-          <h2 class="text-base font-bold text-white">Installer sur l'écran d'accueil iPhone</h2>
-        </div>
-        <ol class="text-xs text-gray-300 space-y-2 list-decimal list-inside leading-relaxed">
-          <li>Ouvre cette page dans <strong>Safari</strong> sur ton iPhone.</li>
-          <li>Appuie sur l'icône <strong>Partager</strong> (le carré avec la flèche vers le haut en bas de l'écran).</li>
-          <li>Fais défiler et sélectionne <strong>« Sur l'écran d'accueil »</strong>.</li>
-          <li>Valide : l'application s'ouvrira en plein écran sans barre de navigation.</li>
-        </ol>
-      </div>
-
-      <!-- Sauvegarde & Restauration JSON -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-5 space-y-4">
-        <div>
-          <h2 class="text-base font-bold text-white">Sauvegarde de tes données</h2>
-          <p class="text-xs text-iosMuted mt-1">
-            Tes données sont stockées localement sur ton iPhone. Exporte régulièrement une sauvegarde JSON pour ne rien perdre.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportData()" class="py-3 px-4 rounded-2xl bg-iosBlue text-white font-semibold text-xs flex items-center justify-center gap-2 card-press">
-            <span>⬇ Exporter JSON</span>
-          </button>
-          <label class="py-3 px-4 rounded-2xl bg-[#222228] border border-iosBorder text-gray-200 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer card-press">
-            <span>⬆ Importer JSON</span>
-            <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Zone de réinitialisation sécurisée -->
-      <div class="bg-iosCard border border-iosBorder rounded-3xl p-5 space-y-3">
-        <h3 class="text-sm font-bold text-red-400">Zone de réinitialisation</h3>
-        <p class="text-xs text-iosMuted">Permet de remettre à zéro l'historique de démonstration si tu souhaites repartir d'une feuille vierge.</p>
-        <button id="btn-reset-confirm" onclick="handleResetClick()" class="w-full py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 font-semibold text-xs transition-all">
-          Réinitialiser toutes les données
-        </button>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- BARRE DE NAVIGATION BASSE TYPE iOS TAB BAR -->
-  <nav class="tab-bar fixed bottom-0 inset-x-0 border-t border-iosBorder z-40">
-    <div class="grid grid-cols-4 h-16 max-w-lg mx-auto">
-      <button onclick="switchTab('today')" id="tab-today" class="flex flex-col items-center justify-center gap-1 text-iosEmerald transition-colors">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[10px] font-semibold">Aujourd'hui</span>
-      </button>
-
-      <button onclick="switchTab('mobility')" id="tab-mobility" class="flex flex-col items-center justify-center gap-1 text-iosMuted transition-colors">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[10px] font-semibold">Mobilité</span>
-      </button>
-
-      <button onclick="switchTab('weight')" id="tab-weight" class="flex flex-col items-center justify-center gap-1 text-iosMuted transition-colors">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-        <span class="text-[10px] font-semibold">Trajectoire</span>
-      </button>
-
-      <button onclick="switchTab('settings')" id="tab-settings" class="flex flex-col items-center justify-center gap-1 text-iosMuted transition-colors">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[10px] font-semibold">Données</span>
-      </button>
-    </div>
-  </nav>
-
-  <script>
-    // ==================== CONFIGURATION & DONNÉES MÉTIER ====================
-    const STORAGE_KEY = 'cap_juillet_2027_v2';
-    const START_DATE = '2026-12-08';
-    const TARGET_DATE = '2027-07-09';
-    const START_WEIGHT = 109.5;
-    const TARGET_WEIGHT = 95.0;
-
-    // Configuration des 3 Blocs (Cycle Vendredi à Vendredi)
-    const BLOCKS_CONFIG = {
-      A: {
-        name: 'Bloc A · Semaine Enfants',
-        colorClass: 'bg-iosBlue/15 text-iosBlue',
-        btnActive: 'bg-iosBlue text-white shadow-md',
-        focus: 'Logistique Cookidoo + Picnic (< 100€). Zéro charge mentale : verrouille ton socle mobilité & pas.',
-        cycle: 'Cycle Ven. soir → Ven. matin · Cible : 1 à 2 séances',
-        workoutsTarget: '1 à 2 séances cibles',
-        stepsDesc: '7 500 pas (Télétravail) / 10 000 pas (Trajets école & bureau)',
-        nutriTitle: 'Assiette Volume (50% Légumes)',
-        nutriDesc: 'Même repas que les enfants + moitié d\'assiette verte'
-      },
-      B: {
-        name: 'Bloc B · Semaine Solo',
-        colorClass: 'bg-iosEmerald/15 text-iosEmerald',
-        btnActive: 'bg-iosEmerald text-black shadow-md',
-        focus: 'Semaine Performance & Affûtage. Tu contrôles 100% de ton environnement : 3-4 séances + batch cooking.',
-        cycle: 'Cycle Ven. matin → Ven. soir · Cible : 3 à 4 séances',
-        workoutsTarget: '3 à 4 séances cibles',
-        stepsDesc: '10 000 pas/jour minimum (Marche active 30 min en TT)',
-        nutriTitle: 'Assiette Volume + Protéines',
-        nutriDesc: 'Batch cooking Thermomix · Légumes à volonté + protéines'
-      },
-      C: {
-        name: 'Bloc C · Séjour Espagne',
-        colorClass: 'bg-iosAmber/15 text-iosAmber',
-        btnActive: 'bg-iosAmber text-black shadow-md',
-        focus: 'Mode Stabilisation & Plaisir sans culpabilité. Profite d\'Alicante en gardant tes 10 min de mobilité.',
-        cycle: 'Cycle Ven. → Mer. soir (+ Jeu/Ven bureau) · Zéro pression',
-        workoutsTarget: 'Marche bord de mer & mobilité',
-        stepsDesc: 'Balades quotidiennes en Espagne (objectif 10 000 pas)',
-        nutriTitle: 'Règle du « 1 Plaisir par Repas »',
-        nutriDesc: 'Un plat riche OU un dessert, sans grignotage entre les repas'
-      }
-    };
-
-    // Séquence des 5 exercices de mobilité (Total = 600s = 10 min)
-    const MOBILITY_EXERCISES = [
-      {
-        name: '90/90 Hip Switch',
-        duration: 120,
-        badge: 'Hanches · Rotation',
-        tip: 'Assis au sol, genoux fléchis à 90°. Bascule lentement les genoux de gauche à droite en gardant le buste grand pour huiler les capsules articulaires.'
-      },
-      {
-        name: 'Fente basse Psoas (Gauche)',
-        duration: 90,
-        badge: 'Fléchisseurs · Gauche',
-        tip: 'Genou gauche au sol sur un coussin, pied droit devant. Rétroverse le bassin (serre le fessier gauche) et avance légèrement les hanches sans cambrer.'
-      },
-      {
-        name: 'Fente basse Psoas (Droit +30s)',
-        duration: 120,
-        badge: 'Côté Droit Renforcé',
-        tip: 'Genou droit au sol. Ton côté droit étant plus raide, prends 2 minutes complètes avec de grandes expirations lentes pour relâcher le psoas.'
-      },
-      {
-        name: 'Chien tête en bas + Pédalage',
-        duration: 150,
-        badge: 'Chaîne Postérieure',
-        tip: 'Mains ancrées au sol, pousse les fesses vers le plafond. Plie un genou puis l\'autre lentement pour étirer mollets, ischio-jambiers et bas du dos.'
-      },
-      {
-        name: 'Squat profond assisté',
-        duration: 120,
-        badge: 'Ouverture Bassin & Chevilles',
-        tip: 'Tiens-toi à un encadrement de porte ou un meuble solide, descends en squat complet talons au sol et relâche totalement le bas du dos.'
-      }
-    ];
-
-    // Les 5 Jalons intermédiaires recalculés (109.5 kg le 08/12/2026 -> 95.0 kg le 09/07/2027)
-    const MILESTONES = [
-      { date: '2027-02-01', label: '1er Fév. 2027', target: 105.8, title: 'Désencrassage (-3,7 kg)', desc: 'Fin des pulsions sucrées du soir, baisse de la rétention d\'eau.' },
-      { date: '2027-04-01', label: '1er Avr. 2027', target: 101.8, title: 'Cap des 41 ans (-7,7 kg)', desc: 'Hanches libérées, zéro douleur lombaire, souffle retrouvé.' },
-      { date: '2027-05-01', label: '1er Mai 2027', target: 99.7, title: 'Sous les 3 chiffres (-9,8 kg)', desc: 'Passage symbolique sous la barre des 100 kg, le déclic mental ultime.' },
-      { date: '2027-06-01', label: '1er Juin 2027', target: 97.5, title: 'Affûtage Été (-12,0 kg)', desc: 'Silhouette transformée, mobilité fluide et énergie constante.' },
-      { date: '2027-07-09', label: '9 Juil. 2027', target: 95.0, title: 'Objectif Final (-14,5 kg)', desc: '95,0 kg atteints : agile, fort et exemplaire pour tes enfants.' }
-    ];
-
-    // ==================== GESTION DE L'ÉTAT (LOCALSTORAGE) ====================
-    function getTodayKey() {
-      const now = new Date();
-      return now.toISOString().split('T')[0];
+    .date-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    // Identifiant unique de la semaine courante (commençant le vendredi)
-    function getFridayWeekKey(dateObj = new Date()) {
-      const d = new Date(dateObj);
-      const day = d.getDay(); // 0=Dim, 5=Ven
-      const diff = (day >= 5) ? (day - 5) : (day + 2);
-      d.setDate(d.getDate() - diff);
-      return d.toISOString().split('T')[0];
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
-    const defaultState = {
-      currentBlock: 'A',
-      dailyLogs: {}, // { 'YYYY-MM-DD': { mobility: bool, steps: bool, nutrition: bool } }
-      weeklyWorkouts: {}, // { 'YYYY-MM-DD (vendredi)': number }
-      weights: [
-        { date: START_DATE, weight: START_WEIGHT }
-      ]
-    };
-
-    let appState = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(raw);
-        return {
-          ...defaultState,
-          ...parsed,
-          weights: (parsed.weights && parsed.weights.length) ? parsed.weights : defaultState.weights
-        };
-      } catch (e) {
-        return JSON.parse(JSON.stringify(defaultState));
-      }
+    .badges {
+      display: flex;
+      gap: 8px;
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        showToast('Erreur de sauvegarde locale', '⚠️');
-      }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 66px;
+      box-shadow: var(--shadow);
     }
 
-    // ==================== NOTIFICATIONS TOAST ====================
-    let toastTimeout;
-    function showToast(msg, icon = '✓') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      document.getElementById('toast-icon').textContent = icon;
-      toast.classList.remove('opacity-0', '-translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
+    .badge .val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
     }
 
-    // ==================== NAVIGATION ONGLETS ====================
-    function switchTab(tabName) {
-      const views = ['today', 'mobility', 'weight', 'settings'];
-      views.forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
-        const btn = document.getElementById(`tab-${v}`);
-        if (v === tabName) {
-          btn.classList.remove('text-iosMuted');
-          btn.classList.add('text-iosEmerald');
-        } else {
-          btn.classList.add('text-iosMuted');
-          btn.classList.remove('text-iosEmerald');
-        }
-      });
-
-      if (tabName === 'weight') {
-        renderWeightSection();
-      }
+    .badge.streak .val {
+      color: var(--orange);
     }
 
-    // ==================== LOGIQUE DU TABLEAU DE BORD (BLOCS & ANCRES) ====================
-    function setBlock(blockKey) {
-      appState.currentBlock = blockKey;
-      saveState();
-      renderHeaderAndBlock();
-      renderWorkouts();
-      showToast(`Mode activé : ${BLOCKS_CONFIG[blockKey].name}`, '⚡');
+    .badge .lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
-    function renderHeaderAndBlock() {
-      // Date du jour formatée en français
-      const now = new Date();
-      const options = { weekday: 'long', day: 'numeric', month: 'long' };
-      document.getElementById('current-date-label').textContent = now.toLocaleDateString('fr-FR', options);
-
-      // Jours restants avant le 9 juillet 2027
-      const target = new Date(TARGET_DATE + 'T00:00:00');
-      const diffTime = target - now;
-      const daysLeft = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-      document.getElementById('days-left-badge').textContent = `${daysLeft}j`;
-
-      // Sélecteur segmenté
-      ['A', 'B', 'C'].forEach(k => {
-        const btn = document.getElementById(`btn-block-${k}`);
-        if (k === appState.currentBlock) {
-          btn.className = `py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 flex flex-col items-center justify-center ${BLOCKS_CONFIG[k].btnActive}`;
-        } else {
-          btn.className = 'py-2 px-2 rounded-xl text-xs font-semibold transition-all duration-200 flex flex-col items-center justify-center text-iosMuted hover:text-white';
-        }
-      });
-
-      // Carte focus du bloc
-      const cfg = BLOCKS_CONFIG[appState.currentBlock];
-      const pill = document.getElementById('block-pill');
-      pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cfg.colorClass}`;
-      document.getElementById('block-title').textContent = cfg.name;
-      document.getElementById('block-focus-text').textContent = cfg.focus;
-      document.getElementById('block-cycle-hint').textContent = cfg.cycle;
-      document.getElementById('steps-target-desc').textContent = cfg.stepsDesc;
-      document.getElementById('nutrition-title').textContent = cfg.nutriTitle;
-      document.getElementById('nutrition-desc').textContent = cfg.nutriDesc;
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
-    function getTodayLog() {
-      const key = getTodayKey();
-      if (!appState.dailyLogs[key]) {
-        appState.dailyLogs[key] = { mobility: false, steps: false, nutrition: false };
-      }
-      return appState.dailyLogs[key];
+    .block-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 14px;
     }
 
-    function toggleAnchor(anchorKey) {
-      const log = getTodayLog();
-      log[anchorKey] = !log[anchorKey];
-      saveState();
-      renderAnchors();
-      if (log[anchorKey]) {
-        const doneCount = [log.mobility, log.steps, log.nutrition].filter(Boolean).length;
-        if (doneCount === 3) {
-          showToast('Journée 3/3 validée ! Chaîne maintenue', '🔥');
-        } else {
-          showToast('Ancre validée', '✓');
-        }
-      }
+    .block-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
     }
 
-    function calculateStreak() {
-      let streak = 0;
-      const d = new Date();
-      // Vérifie aujourd'hui : si au moins 1 ancre validée, on le compte, sinon on part d'hier
-      const todayKey = d.toISOString().split('T')[0];
-      const todayLog = appState.dailyLogs[todayKey];
-      const todayHasProgress = todayLog && (todayLog.mobility || todayLog.steps || todayLog.nutrition);
-
-      if (!todayHasProgress) {
-        d.setDate(d.getDate() - 1);
-      }
-
-      while (true) {
-        const k = d.toISOString().split('T')[0];
-        const l = appState.dailyLogs[k];
-        if (l && (l.mobility || l.steps || l.nutrition)) {
-          streak++;
-          d.setDate(d.getDate() - 1);
-        } else {
-          break;
-        }
-      }
-      return streak;
+    .block-btn strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    function renderAnchors() {
-      const log = getTodayLog();
-      const keys = ['mobility', 'steps', 'nutrition'];
-      let completed = 0;
-
-      keys.forEach(k => {
-        const isDone = !!log[k];
-        if (isDone) completed++;
-        const card = document.getElementById(`card-anchor-${k}`);
-        const check = document.getElementById(`check-${k}`);
-        const svg = check.querySelector('svg');
-
-        if (isDone) {
-          card.classList.add('border-iosEmerald/50', 'bg-[#14201C]');
-          card.classList.remove('border-iosBorder', 'bg-iosCard');
-          check.classList.add('bg-iosEmerald', 'border-iosEmerald');
-          check.classList.remove('border-iosBorder');
-          svg.classList.remove('hidden');
-        } else {
-          card.classList.remove('border-iosEmerald/50', 'bg-[#14201C]');
-          card.classList.add('border-iosBorder', 'bg-iosCard');
-          check.classList.remove('bg-iosEmerald', 'border-iosEmerald');
-          check.classList.add('border-iosBorder');
-          svg.classList.add('hidden');
-        }
-      });
-
-      // Mise à jour anneau SVG
-      const pct = Math.round((completed / 3) * 100);
-      const circumference = 201.06;
-      const offset = circumference - (pct / 100) * circumference;
-      document.getElementById('today-ring').style.strokeDashoffset = offset;
-      document.getElementById('today-percent').textContent = `${pct}%`;
-      document.getElementById('anchors-count').textContent = `${completed} / 3`;
-
-      // Streak
-      document.getElementById('streak-badge').textContent = `🔥 ${calculateStreak()}j`;
-
-      render7DaysHistory();
+    .block-btn span {
+      display: block;
+      font-size: 11px;
+      opacity: 0.85;
     }
 
-    function render7DaysHistory() {
-      const container = document.getElementById('week-dots-container');
-      container.innerHTML = '';
-      const dayNames = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const key = d.toISOString().split('T')[0];
-        const log = appState.dailyLogs[key] || { mobility: false, steps: false, nutrition: false };
-        const count = [log.mobility, log.steps, log.nutrition].filter(Boolean).length;
-
-        let dotStyle = 'bg-[#222228] text-iosMuted border border-iosBorder';
-        if (count === 3) dotStyle = 'bg-iosEmerald text-black font-bold shadow-sm shadow-emerald-500/30';
-        else if (count > 0) dotStyle = 'bg-iosEmerald/25 text-iosEmerald border border-iosEmerald/40 font-semibold';
-
-        const isToday = i === 0;
-        const el = document.createElement('div');
-        el.className = 'flex flex-col items-center gap-1.5';
-        el.innerHTML = `
-          <span class="text-[10px] ${isToday ? 'text-white font-bold' : 'text-iosMuted'}">${dayNames[d.getDay()]}</span>
-          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs ${dotStyle}">
-            ${count}/3
-          </div>
-        `;
-        container.appendChild(el);
-      }
+    .block-btn.active {
+      background: var(--accent);
+      color: #fff;
     }
 
-    function changeWorkouts(delta) {
-      const wk = getFridayWeekKey();
-      const current = appState.weeklyWorkouts[wk] || 0;
-      const next = Math.max(0, current + delta);
-      appState.weeklyWorkouts[wk] = next;
-      saveState();
-      renderWorkouts();
-      if (delta > 0) showToast('Séance enregistrée sur le cycle en cours !', '💪');
+    .block-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
-    function renderWorkouts() {
-      const wk = getFridayWeekKey();
-      const count = appState.weeklyWorkouts[wk] || 0;
-      document.getElementById('weekly-workouts-count').textContent = count;
-      document.getElementById('weekly-workouts-target').textContent = `/ ${BLOCKS_CONFIG[appState.currentBlock].workoutsTarget}`;
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
     }
 
-    // ==================== MINUTEUR DE MOBILITÉ (WEB AUDIO API) ====================
-    let currentExIndex = 0;
-    let timeLeft = MOBILITY_EXERCISES[0].duration;
-    let timerInterval = null;
-    let isRunning = false;
-
-    // Synthétiseur doux Web Audio API (aucun fichier externe requis)
-    function playChime(type = 'step') {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        if (type === 'finish') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // Do5
-          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.15); // Mi5
-          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.30); // Sol5
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.8);
-        } else {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(440, ctx.currentTime);
-          gain.gain.setValueAtTime(0.12, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.4);
-        }
-      } catch (e) {
-        // Ignore si l'audio est bloqué par le navigateur
-      }
+    .block-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 6px 0;
     }
 
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60).toString().padStart(2, '0');
-      const s = (sec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
+    .block-meta {
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    function renderMobilityUI() {
-      const ex = MOBILITY_EXERCISES[currentExIndex];
-      document.getElementById('mob-step-badge').textContent = `Étape ${currentExIndex + 1} / ${MOBILITY_EXERCISES.length}`;
-      document.getElementById('timer-display').textContent = formatTime(timeLeft);
-      document.getElementById('timer-exercise-name').textContent = ex.name;
-      document.getElementById('timer-exercise-tip').textContent = ex.tip;
-
-      const circumference = 552.92;
-      const ratio = timeLeft / ex.duration;
-      document.getElementById('timer-ring').style.strokeDashoffset = circumference * (1 - ratio);
-
-      const toggleBtn = document.getElementById('btn-timer-toggle');
-      if (isRunning) {
-        toggleBtn.textContent = 'Pause';
-        toggleBtn.className = 'py-3.5 rounded-2xl bg-iosAmber text-black font-bold text-sm shadow-lg shadow-amber-500/20 card-press';
-      } else {
-        toggleBtn.textContent = 'Démarrer';
-        toggleBtn.className = 'py-3.5 rounded-2xl bg-iosEmerald text-black font-bold text-sm shadow-lg shadow-emerald-500/20 card-press';
-      }
-
-      // Liste des exercices
-      const list = document.getElementById('mobility-list');
-      list.innerHTML = '';
-      MOBILITY_EXERCISES.forEach((item, idx) => {
-        const active = idx === currentExIndex;
-        const done = idx < currentExIndex;
-        const div = document.createElement('div');
-        div.onclick = () => selectExercise(idx);
-        div.className = `cursor-pointer p-3.5 rounded-2xl border flex items-center justify-between transition-all ${
-          active ? 'bg-[#192421] border-iosEmerald/60' : 'bg-iosCard border-iosBorder'
-        }`;
-        div.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
-              done ? 'bg-iosEmerald text-black' : active ? 'bg-iosEmerald/20 text-iosEmerald' : 'bg-[#222228] text-iosMuted'
-            }">${done ? '✓' : idx + 1}</span>
-            <div>
-              <p class="text-sm font-semibold ${active ? 'text-white' : 'text-gray-300'}">${item.name}</p>
-              <span class="text-[11px] text-iosMuted">${item.badge}</span>
-            </div>
-          </div>
-          <span class="text-xs font-mono font-semibold text-iosMuted">${formatTime(item.duration)}</span>
-        `;
-        list.appendChild(div);
-      });
+    .ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) var(--pct, 0%), var(--surface-2) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    function selectExercise(idx) {
-      pauseTimer();
-      currentExIndex = idx;
-      timeLeft = MOBILITY_EXERCISES[idx].duration;
-      renderMobilityUI();
+    .ring-inner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
-    function toggleTimer() {
-      if (isRunning) {
-        pauseTimer();
-      } else {
-        startTimer();
-      }
+    .ring-inner strong {
+      font-size: 13px;
+      font-weight: 800;
     }
 
-    function startTimer() {
-      if (isRunning) return;
-      isRunning = true;
-      renderMobilityUI();
-      timerInterval = setInterval(() => {
-        if (timeLeft > 1) {
-          timeLeft--;
-          renderMobilityUI();
-        } else {
-          // Passage automatique à l'exercice suivant
-          if (currentExIndex < MOBILITY_EXERCISES.length - 1) {
-            playChime('step');
-            currentExIndex++;
-            timeLeft = MOBILITY_EXERCISES[currentExIndex].duration;
-            renderMobilityUI();
-          } else {
-            // Séquence complète terminée !
-            pauseTimer();
-            playChime('finish');
-            const log = getTodayLog();
-            log.mobility = true;
-            saveState();
-            renderAnchors();
-            showToast('Déverrouillage 10 min terminé & validé !', '🎉');
-            currentExIndex = 0;
-            timeLeft = MOBILITY_EXERCISES[0].duration;
-            renderMobilityUI();
-          }
-        }
-      }, 1000);
+    .ring-inner span {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
     }
 
-    function pauseTimer() {
-      isRunning = false;
-      clearInterval(timerInterval);
-      renderMobilityUI();
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 18px 2px 10px;
     }
 
-    function resetTimer() {
-      pauseTimer();
-      currentExIndex = 0;
-      timeLeft = MOBILITY_EXERCISES[0].duration;
-      renderMobilityUI();
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: var(--shadow);
     }
 
-    function nextExercise() {
-      pauseTimer();
-      if (currentExIndex < MOBILITY_EXERCISES.length - 1) {
-        currentExIndex++;
-        timeLeft = MOBILITY_EXERCISES[currentExIndex].duration;
-      } else {
-        currentExIndex = 0;
-        timeLeft = MOBILITY_EXERCISES[0].duration;
-      }
-      renderMobilityUI();
+    .task.done {
+      border-color: var(--green);
+      background: var(--green-soft);
     }
 
-    // ==================== TRAJECTOIRE POIDS & GRAPHIQUE SVG ====================
-    function addWeightEntry() {
-      const input = document.getElementById('weight-input');
-      const val = parseFloat(input.value);
-      if (isNaN(val) || val < 60 || val > 180) {
-        showToast('Entre un poids valide (ex: 108.9)', '⚠️');
-        return;
-      }
-
-      const today = getTodayKey();
-      const existingIdx = appState.weights.findIndex(w => w.date === today);
-      if (existingIdx >= 0) {
-        appState.weights[existingIdx].weight = val;
-      } else {
-        appState.weights.push({ date: today, weight: val });
-      }
-      appState.weights.sort((a, b) => a.date.localeCompare(b.date));
-      saveState();
-      input.value = '';
-      renderWeightSection();
-      showToast(`Pesée enregistrée : ${val.toFixed(1)} kg`, '⚖️');
+    .check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      transition: 0.15s;
     }
 
-    function renderWeightSection() {
-      const sorted = [...appState.weights].sort((a, b) => a.date.localeCompare(b.date));
-      const latest = sorted[sorted.length - 1].weight;
-      const diffFromStart = latest - START_WEIGHT;
-      const remaining = latest - TARGET_WEIGHT;
-      const totalToLose = START_WEIGHT - TARGET_WEIGHT; // 14.5 kg
-      const progressPct = Math.max(0, Math.min(100, Math.round(((START_WEIGHT - latest) / totalToLose) * 100)));
-
-      document.getElementById('stat-current-weight').textContent = `${latest.toFixed(1)} kg`;
-
-      const lostEl = document.getElementById('stat-lost-weight');
-      const sign = diffFromStart > 0 ? '+' : '';
-      lostEl.textContent = `${sign}${diffFromStart.toFixed(1)} kg`;
-      lostEl.className = `text-lg font-bold ${diffFromStart <= 0 ? 'text-iosEmerald' : 'text-iosAmber'}`;
-
-      document.getElementById('stat-remaining-weight').textContent = remaining > 0 ? `-${remaining.toFixed(1)} kg` : 'Atteint !';
-      document.getElementById('stat-progress-pct').textContent = `${progressPct}%`;
-      document.getElementById('stat-progress-bar').style.width = `${progressPct}%`;
-
-      renderWeightChart(sorted);
-      renderMilestones(latest);
-      renderWeightHistory(sorted);
+    .task.done .check {
+      background: var(--green);
+      border-color: var(--green);
     }
 
-    function renderWeightChart(weights) {
-      const svg = document.getElementById('weight-chart');
-      const W = 340, H = 170;
-      const padL = 34, padR = 14, padT = 16, padB = 26;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const startTs = new Date(START_DATE).getTime();
-      const endTs = new Date(TARGET_DATE).getTime();
-      const totalSpan = endTs - startTs;
-
-      const maxW = Math.max(111, ...weights.map(w => w.weight + 1));
-      const minW = 93;
-
-      const xScale = (dateStr) => {
-        const ts = new Date(dateStr).getTime();
-        const ratio = Math.max(0, Math.min(1, (ts - startTs) / totalSpan));
-        return padL + ratio * plotW;
-      };
-
-      const yScale = (w) => {
-        const ratio = (w - minW) / (maxW - minW);
-        return padT + plotH - ratio * plotH;
-      };
-
-      // Grille horizontale (109.5, 105, 100, 95)
-      const gridLevels = [109.5, 105, 100, 95];
-      let html = '';
-
-      gridLevels.forEach(lvl => {
-        const y = yScale(lvl);
-        html += `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#27272E" stroke-width="1" stroke-dasharray="3,3" />
-          <text x="${padL - 6}" y="${y + 3}" fill="#8E8E93" font-size="9" text-anchor="end">${lvl}</text>
-        `;
-      });
-
-      // Repères temporels bas
-      const dateTicks = [
-        { d: '2026-12-08', lbl: 'Déc' },
-        { d: '2027-02-01', lbl: 'Fév' },
-        { d: '2027-04-01', lbl: 'Avr' },
-        { d: '2027-06-01', lbl: 'Juin' },
-        { d: '2027-07-09', lbl: '09/07' }
-      ];
-      dateTicks.forEach(t => {
-        const x = xScale(t.d);
-        html += `<text x="${x}" y="${H - 6}" fill="#8E8E93" font-size="9" text-anchor="middle">${t.lbl}</text>`;
-      });
-
-      // Courbe cible linéaire (Bleu)
-      const x1 = xScale(START_DATE), y1 = yScale(START_WEIGHT);
-      const x2 = xScale(TARGET_DATE), y2 = yScale(TARGET_WEIGHT);
-      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4,4" opacity="0.8" />`;
-
-      // Courbe réelle (Émeraude)
-      if (weights.length > 0) {
-        const points = weights.map(w => `${xScale(w.date)},${yScale(w.weight)}`).join(' ');
-        if (weights.length > 1) {
-          html += `<polyline fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points}" />`;
-        }
-        weights.forEach(w => {
-          html += `<circle cx="${xScale(w.date)}" cy="${yScale(w.weight)}" r="4" fill="#10B981" stroke="#0A0A0C" stroke-width="1.5" />`;
-        });
-      }
-
-      svg.innerHTML = html;
+    .task-body {
+      flex: 1;
+      min-width: 0;
     }
 
-    function renderMilestones(currentWeight) {
-      const container = document.getElementById('milestones-list');
-      container.innerHTML = '';
-
-      MILESTONES.forEach((m, index) => {
-        const prevTarget = index === 0 ? START_WEIGHT : MILESTONES[index - 1].target;
-        const reached = currentWeight <= m.target;
-        const inProgress = !reached && currentWeight < prevTarget;
-
-        let pct = 0;
-        if (reached) pct = 100;
-        else if (inProgress) {
-          pct = Math.max(5, Math.min(95, Math.round(((prevTarget - currentWeight) / (prevTarget - m.target)) * 100)));
-        }
-
-        const badge = reached
-          ? '<span class="px-2 py-0.5 rounded-full bg-iosEmerald/20 text-iosEmerald text-[10px] font-bold">Atteint ✓</span>'
-          : inProgress
-          ? '<span class="px-2 py-0.5 rounded-full bg-iosBlue/20 text-iosBlue text-[10px] font-bold">En cours</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-[#222228] text-iosMuted text-[10px] font-semibold">À venir</span>';
-
-        const card = document.createElement('div');
-        card.className = `bg-iosCard border ${reached ? 'border-iosEmerald/40' : inProgress ? 'border-iosBlue/40' : 'border-iosBorder'} rounded-2xl p-4 space-y-2`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-white">${m.label}</span>
-              ${badge}
-            </div>
-            <span class="text-sm font-extrabold ${reached ? 'text-iosEmerald' : 'text-white'}">${m.target.toFixed(1)} kg</span>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-gray-200">${m.title}</p>
-            <p class="text-[11px] text-iosMuted">${m.desc}</p>
-          </div>
-          <div class="w-full h-1.5 bg-[#222228] rounded-full overflow-hidden">
-            <div class="h-full ${reached ? 'bg-iosEmerald' : 'bg-iosBlue'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
+    .task-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
     }
 
-    function renderWeightHistory(sortedWeights) {
-      const container = document.getElementById('weight-history-list');
-      const reversed = [...sortedWeights].reverse().slice(0, 6);
-      container.innerHTML = reversed.map(w => {
-        const dateFormatted = new Date(w.date + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-        return `
-          <div class="py-2.5 flex items-center justify-between">
-            <span class="text-xs text-iosMuted">${dateFormatted}</span>
-            <span class="text-sm font-bold text-white">${w.weight.toFixed(1)} kg</span>
-          </div>
-        `;
-      }).join('');
+    .task-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
     }
 
-    // ==================== EXPORT / IMPORT / RESET ====================
-    function exportData() {
-      const dataStr = JSON.stringify(appState, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cap-juillet-2027-sauvegarde-${getTodayKey()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Sauvegarde JSON téléchargée', '⬇');
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s;
     }
 
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && typeof parsed === 'object') {
-            appState = { ...defaultState, ...parsed };
-            saveState();
-            initApp();
-            showToast('Données restaurées avec succès', '✓');
-          }
-        } catch (err) {
-          showToast('Fichier JSON invalide', '⚠️');
-        }
-      };
-      reader.readAsText(file);
+    .btn:active {
+      transform: scale(0.97);
     }
 
-    let resetConfirmStep = false;
-    function handleResetClick() {
-      const btn = document.getElementById('btn-reset-confirm');
-      if (!resetConfirmStep) {
-        resetConfirmStep = true;
-        btn.textContent = 'Appuie une 2e fois pour confirmer la remise à zéro';
-        btn.classList.add('bg-red-500', 'text-white');
-        setTimeout(() => {
-          resetConfirmStep = false;
-          btn.textContent = 'Réinitialiser toutes les données';
-          btn.classList.remove('bg-red-500', 'text-white');
-        }, 4000);
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-        appState = JSON.parse(JSON.stringify(defaultState));
-        saveState();
-        resetConfirmStep = false;
-        btn.textContent = 'Réinitialiser toutes les données';
-        btn.classList.remove('bg-red-500', 'text-white');
-        initApp();
-        showToast('Données réinitialisées', '🔄');
-      }
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
     }
 
-    // ==================== INITIALISATION GLOBALE ====================
-    function initApp() {
-      renderHeaderAndBlock();
-      renderAnchors();
-      renderWorkouts();
-      renderMobilityUI();
-      renderWeightSection();
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
-</body>
-</html>
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .sessions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sessions-count {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-dot {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .day-dot.perfect {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .day-dot.today {
+      outline: 2px solid var(--accent);
+    }
+
+    .day-dot span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Onglet Mobilité */
+    .timer-box {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .timer-ex {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .timer-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      min-height: 36px;
+    }
+
+    .timer-digits {
+      font-size: 58px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
